@@ -11,13 +11,13 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #080a13;
-  --panel: rgba(255,255,255,.055);
-  --border: rgba(255,255,255,.11);
+  --bg: #09091a;
+  --panel: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.14);
   --text: #f7f7ff;
-  --muted: #9297ae;
-  --purple: #a98bff;
-  --cyan: #71dff5;
+  --muted: #b1b1c8;
+  --purple: #b69cff;
+  --cyan: #64e4ff;
 }
 
 * {
@@ -28,7 +28,10 @@
 
 body {
   min-height: 100vh;
-  background: var(--bg);
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(121, 91, 255, .24), transparent 32rem),
+    linear-gradient(135deg, #080916 0%, #12102b 55%, #09091a 100%);
   color: var(--text);
   font-family: 'DM Sans', sans-serif;
   overflow-x: hidden;
@@ -40,11 +43,26 @@ body::before {
   inset: -40%;
   z-index: -1;
   background:
-    radial-gradient(ellipse at 20% 20%, #4930a04d, transparent 40%),
-    radial-gradient(ellipse at 80% 30%, #087d9a35, transparent 40%),
-    radial-gradient(ellipse at 50% 90%, #8b3f7930, transparent 40%);
+    radial-gradient(ellipse at 15% 20%, rgba(151, 116, 255, .38), transparent 38%),
+    radial-gradient(ellipse at 82% 22%, rgba(75, 185, 237, .30), transparent 38%),
+    radial-gradient(ellipse at 40% 92%, rgba(237, 130, 199, .24), transparent 38%),
+    radial-gradient(ellipse at 68% 78%, rgba(82, 219, 177, .18), transparent 32%);
   filter: blur(50px);
   animation: aurora 14s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1px),
+    radial-gradient(circle, rgba(182,156,255,.14) 1px, transparent 1px);
+  background-size: 52px 52px, 83px 83px;
+  background-position: 0 0, 25px 30px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 75%);
 }
 
 @keyframes aurora {
@@ -67,6 +85,50 @@ header {
   align-items: center;
 }
 
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 30px;
+  background: rgba(255,255,255,.06);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.connection-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #ffc17c;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.connection-status[data-state="online"] {
+  color: #8cf3d6;
+  border-color: rgba(116,237,196,.3);
+  background: rgba(82,219,177,.1);
+}
+
+.connection-status[data-state="online"]::before { background: #74edc4; }
+
+.connection-status[data-state="error"] {
+  color: #ffb1b1;
+  border-color: rgba(255,120,145,.3);
+  background: rgba(255,90,120,.1);
+}
+
+.connection-status[data-state="error"]::before { background: #ff7891; }
+
 .logo {
   font-family: 'Outfit', sans-serif;
   font-size: 22px;
@@ -75,14 +137,18 @@ header {
 }
 
 .logo span {
-  color: var(--purple);
+  color: transparent;
+  background: linear-gradient(90deg, #b69cff, #64e4ff);
+  background-clip: text;
+  -webkit-background-clip: text;
 }
 
 .event-tag {
   font-size: 10px;
-  color: #c2b4ff;
-  border: 1px solid #a98bff55;
-  background: #a98bff13;
+  color: #e7e0ff;
+  border: 1px solid #b69cff77;
+  background: linear-gradient(135deg, #a98bff22, #64e4ff12);
+  box-shadow: 0 0 24px #a98bff1a;
   padding: 9px 14px;
   border-radius: 30px;
   letter-spacing: 2px;
@@ -100,7 +166,7 @@ main {
 }
 
 .eyebrow {
-  color: #ad96ff;
+  color: #cbbaff;
   letter-spacing: 4px;
   font-size: 11px;
   font-weight: 700;
@@ -113,10 +179,17 @@ h1 {
   line-height: 1;
   letter-spacing: -3px;
   font-weight: 800;
-  background: linear-gradient(110deg,#fff 20%,#c7b5ff 55%,#78dff4);
+  background: linear-gradient(110deg,#ffffff 5%,#b69cff 28%,#64e4ff 52%,#74edc4 72%,#ff9ed8 92%);
+  background-size: 200% auto;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(142, 115, 255, .18));
+  animation: shimmer 7s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: 200% center; }
 }
 
 .subtitle {
@@ -134,9 +207,10 @@ h1 {
   font-size: 12px;
   margin-top: 25px;
   padding: 11px 17px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(182,156,255,.28);
   border-radius: 30px;
-  background: #ffffff08;
+  background: linear-gradient(135deg, rgba(182,156,255,.13), rgba(100,228,255,.08));
+  box-shadow: 0 8px 30px rgba(8,8,30,.18);
 }
 
 .pulse {
@@ -157,9 +231,11 @@ h1 {
   grid-column: span 2;
   min-height: 205px;
   padding: 26px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--glow) 52%, transparent);
   border-radius: 23px;
-  background: linear-gradient(145deg,#ffffff0c,#ffffff03);
+  background:
+    linear-gradient(135deg, var(--zone-bg), rgba(255,255,255,.045) 82%),
+    linear-gradient(145deg, rgba(255,255,255,.08), transparent);
   color: white;
   text-align: left;
   position: relative;
@@ -169,14 +245,26 @@ h1 {
   animation: enter .65s ease both;
 }
 
+.zone::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(90deg, transparent, var(--glow), transparent);
+  opacity: 1;
+}
+
 .zone:nth-child(4) { grid-column: 2 / span 2; }
 .zone:nth-child(5) { grid-column: 4 / span 2; }
 
-.zone:nth-child(1) { --glow:#9774ff; }
-.zone:nth-child(2) { --glow:#4bb9ed; }
-.zone:nth-child(3) { --glow:#52dbb1; }
-.zone:nth-child(4) { --glow:#ffae70; }
-.zone:nth-child(5) { --glow:#ed82c7; }
+.zone:nth-child(1) { --glow:#bd9aff; --zone-bg:rgba(126,79,255,.28); }
+.zone:nth-child(2) { --glow:#62ddff; --zone-bg:rgba(26,151,207,.27); }
+.zone:nth-child(3) { --glow:#b1f47b; --zone-bg:rgba(82,179,48,.25); }
+.zone:nth-child(4) { --glow:#ffc06d; --zone-bg:rgba(230,124,39,.27); }
+.zone:nth-child(5) { --glow:#ff8fd2; --zone-bg:rgba(215,70,153,.27); }
 
 .zone::before {
   content: "";
@@ -187,35 +275,50 @@ h1 {
   right: -70px;
   bottom: -90px;
   background: var(--glow);
-  filter: blur(55px);
-  opacity: .55;
+  filter: blur(48px);
+  opacity: .72;
   transition: .4s;
 }
 
 .zone:hover {
   transform: translateY(-8px) scale(1.015);
   border-color: var(--glow);
-  background: #ffffff0e;
-  box-shadow: 0 15px 50px #0005;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--glow) 24%, #17152a), rgba(255,255,255,.08));
+  box-shadow: 0 18px 55px rgba(0,0,0,.38), 0 0 32px color-mix(in srgb, var(--glow) 24%, transparent);
 }
 
 .zone:active {
   transform: scale(.97);
 }
 
+.zone:disabled {
+  cursor: not-allowed;
+  opacity: .82;
+  filter: saturate(.85);
+}
+
+.zone:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
 .zone.selected {
   border: 1px solid var(--glow);
-  background: #ffffff12;
-  box-shadow: 0 0 30px #a98bff22;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--glow) 30%, #17152a), rgba(255,255,255,.09));
+  box-shadow: 0 0 42px color-mix(in srgb, var(--glow) 46%, transparent);
 }
 
 .zone-number {
   font-family: 'Outfit',sans-serif;
   font-size: 48px;
   font-weight: 800;
-  color: #ffffff23;
+  color: color-mix(in srgb, var(--glow) 78%, transparent);
   line-height: 1;
   position: relative;
+  text-shadow: 0 0 28px color-mix(in srgb, var(--glow) 50%, transparent);
 }
 
 .zone-name {
@@ -228,7 +331,7 @@ h1 {
 
 .zone-description {
   font-size: 12px;
-  color: #9c9fb5;
+  color: color-mix(in srgb, var(--glow) 70%, #ffffff);
   margin-top: 7px;
   position: relative;
 }
@@ -238,7 +341,8 @@ h1 {
   right: 23px;
   top: 23px;
   font-size: 22px;
-  color: #ffffff77;
+  color: var(--glow);
+  text-shadow: 0 0 16px var(--glow);
 }
 
 .actions {
@@ -253,30 +357,33 @@ h1 {
   padding: 15px 35px;
   border: none;
   border-radius: 13px;
-  background: linear-gradient(110deg,#9672ff,#6d91f9);
+  background: linear-gradient(110deg,#a277ff 0%,#708cff 45%,#53cff2 72%,#6edeb9 100%);
+  background-size: 180% auto;
   color: white;
   font-weight: 700;
   font-size: 14px;
-  box-shadow: 0 8px 30px #8669ed35;
+  box-shadow: 0 8px 30px rgba(129,105,237,.38);
   transition: .3s;
 }
 
 .primary-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 40px #8669ed66;
+  background-position: right center;
+  box-shadow: 0 12px 40px rgba(129,105,237,.66);
 }
 
 .secondary-btn {
   padding: 14px 24px;
   border: 1px solid var(--border);
-  background: #ffffff08;
+  background: linear-gradient(135deg, rgba(182,156,255,.11), rgba(100,228,255,.07));
   color: white;
   border-radius: 13px;
   transition: .3s;
 }
 
 .secondary-btn:hover {
-  background: #ffffff15;
+  border-color: rgba(182,156,255,.38);
+  background: linear-gradient(135deg, rgba(182,156,255,.19), rgba(100,228,255,.12));
 }
 
 footer {
@@ -309,10 +416,10 @@ footer {
   place-items: center;
   margin: 0 auto 30px;
   font-size: 40px;
-  color: #79e7c1;
-  border: 1px solid #79e7c155;
-  background: #79e7c116;
-  box-shadow: 0 0 50px #79e7c122;
+  color: #76f1c9;
+  border: 1px solid #79e7c18a;
+  background: radial-gradient(circle at 35% 30%, #8cf3d6, #79e7c122 45%, #79e7c116);
+  box-shadow: 0 0 55px #79e7c155;
   animation: pop .5s ease;
 }
 
@@ -328,8 +435,10 @@ footer {
 }
 
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background:
+    linear-gradient(145deg, rgba(182,156,255,.08), rgba(100,228,255,.035)),
+    rgba(255,255,255,.055);
+  border: 1px solid rgba(182,156,255,.18);
   border-radius: 22px;
   padding: 25px;
   margin-top: 25px;
@@ -355,10 +464,20 @@ footer {
 }
 
 .stat {
-  background: #ffffff08;
-  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(182,156,255,.13), rgba(100,228,255,.07));
+  border: 1px solid rgba(255,255,255,.12);
   padding: 22px;
   border-radius: 16px;
+}
+
+.stat:first-child {
+  background: linear-gradient(135deg, rgba(151,103,255,.24), rgba(100,228,255,.08));
+  border-color: rgba(182,156,255,.28);
+}
+
+.stat:last-child {
+  background: linear-gradient(135deg, rgba(255,112,191,.18), rgba(255,190,103,.08));
+  border-color: rgba(255,143,210,.25);
 }
 
 .stat strong {
@@ -398,6 +517,18 @@ footer {
   transition: width 1s cubic-bezier(.2,.8,.2,1);
 }
 
+.result-row:nth-child(1) .bar-fill { background: linear-gradient(90deg,#8154ed,#bd9aff); }
+.result-row:nth-child(2) .bar-fill { background: linear-gradient(90deg,#1689bc,#62ddff); }
+.result-row:nth-child(3) .bar-fill { background: linear-gradient(90deg,#58a92f,#b1f47b); }
+.result-row:nth-child(4) .bar-fill { background: linear-gradient(90deg,#de782a,#ffc06d); }
+.result-row:nth-child(5) .bar-fill { background: linear-gradient(90deg,#c43785,#ff8fd2); }
+
+.result-row:nth-child(1) .result-heading span:first-child { color: #d3bdff; }
+.result-row:nth-child(2) .result-heading span:first-child { color: #8de7ff; }
+.result-row:nth-child(3) .result-heading span:first-child { color: #c4f99b; }
+.result-row:nth-child(4) .result-heading span:first-child { color: #ffd092; }
+.result-row:nth-child(5) .result-heading span:first-child { color: #ffaddd; }
+
 .admin-actions {
   display: flex;
   gap: 10px;
@@ -420,7 +551,9 @@ footer {
 }
 
 @media(max-width:650px) {
-  header { padding: 20px; }
+  header { padding: 20px; gap: 14px; align-items: flex-start; }
+  .header-status { flex-direction: column-reverse; align-items: flex-end; gap: 8px; }
+  .connection-status { font-size: 10px; padding: 7px 10px; }
   main { margin-top: 35px; }
   .zones { grid-template-columns: repeat(2,1fr); }
   .zone { grid-column: span 1 !important; min-height: 175px; padding: 20px; }
@@ -443,7 +576,13 @@ footer {
 
 <header>
   <div class="logo">IMAGI<span>NOVA</span></div>
-  <div class="event-tag">ANNUAL DAY 2026</div>
+  <div class="header-status">
+    <div class="connection-status" id="connectionStatus" data-state="connecting"
+      role="status" aria-live="polite">
+      Connecting to shared votes…
+    </div>
+    <div class="event-tag">ANNUAL DAY 2026</div>
+  </div>
 </header>
 
 <main>
@@ -468,35 +607,35 @@ footer {
     <button class="zone" data-zone="0">
       <div class="zone-number">01</div>
       <div class="zone-arrow">↗</div>
-      <div class="zone-name">Zone 1</div>
+      <div class="zone-name">Prompt Lab</div>
       <div class="zone-description">Cast your vote</div>
     </button>
 
     <button class="zone" data-zone="1">
       <div class="zone-number">02</div>
       <div class="zone-arrow">↗</div>
-      <div class="zone-name">Zone 2</div>
+      <div class="zone-name">Training Zone</div>
       <div class="zone-description">Cast your vote</div>
     </button>
 
     <button class="zone" data-zone="2">
       <div class="zone-number">03</div>
       <div class="zone-arrow">↗</div>
-      <div class="zone-name">Zone 3</div>
+      <div class="zone-name">AI Detective</div>
       <div class="zone-description">Cast your vote</div>
     </button>
 
     <button class="zone" data-zone="3">
       <div class="zone-number">04</div>
       <div class="zone-arrow">↗</div>
-      <div class="zone-name">Zone 4</div>
+      <div class="zone-name">Story Studio</div>
       <div class="zone-description">Cast your vote</div>
     </button>
 
     <button class="zone" data-zone="4">
       <div class="zone-number">05</div>
       <div class="zone-arrow">↗</div>
-      <div class="zone-name">Zone 5</div>
+      <div class="zone-name">Design Lab</div>
       <div class="zone-description">Cast your vote</div>
     </button>
 
@@ -540,10 +679,10 @@ footer {
 
   <div class="panel">
     <h2>Voting Overview</h2>
-    <p class="panel-sub">Current voting statistics on this kiosk</p>
+    <p class="panel-sub">Live voting statistics shared across all connected screens</p>
 
     <div class="stats">
-      <div class="stats"> 
+      <div class="stat">
         <strong id="totalVotes">0</strong>
         <span>Total votes</span>
       </div>
@@ -566,7 +705,7 @@ footer {
       </button>
 
       <button class="secondary-btn" id="resetBtn">
-        Reset Votes
+        Reset via Supabase
       </button>
     </div>
   </div>
@@ -579,48 +718,92 @@ footer {
   IMAGINOVA © 2026 · ANNUAL DAY VOTING EXPERIENCE
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const zones = [
-  "Zone 1",
-  "Zone 2",
-  "Zone 3",
-  "Zone 4",
-  "Zone 5"
+  "Prompt Lab",
+  "Training Zone",
+  "AI Detective",
+  "Story Studio",
+  "Design Lab"
 ];
 
-const STORAGE_KEY = "imaginova_votes_v1";
-
+const SUPABASE_URL = "https://tyvxmdeqbmzyhoejjbod.supabase.co";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_2So7sHYL1fC_E_HeERMrvA_wy-FiSBK";
+const supabaseClient = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY)
+  : null;
 let selectedZone = null;
+let votes = [0, 0, 0, 0, 0];
+let votesReady = false;
 
-// Load saved votes
-function loadVotes() {
-  try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-    if (
-      Array.isArray(data) &&
-      data.length === 5 &&
-      data.every(n => Number.isSafeInteger(n) && n >= 0)
-    ) {
-      return data;
-    }
-  } catch (error) {
-    console.error("Could not load votes:", error);
-  }
-
-  return [0,0,0,0,0];
+function setConnectionStatus(state, message) {
+  const status = document.getElementById("connectionStatus");
+  status.dataset.state = state;
+  status.textContent = message;
 }
 
-let votes = loadVotes();
-
-function saveVotes() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
-    return true;
-  } catch (error) {
-    alert("Could not save votes. Check browser storage.");
-    return false;
+function setVotesReady(ready) {
+  votesReady = ready;
+  document.querySelectorAll(".zone").forEach(button => {
+    button.disabled = !ready;
+  });
+  if (!ready) {
+    document.getElementById("voteBtn").disabled = true;
   }
+}
+
+setVotesReady(false);
+
+async function refreshVotes() {
+  if (!supabaseClient) {
+    throw new Error("Supabase client library did not load.");
+  }
+
+  const { data, error } = await supabaseClient
+    .from("imaginova_votes")
+    .select("zone_id, vote_count");
+
+  if (error) throw error;
+  if (!Array.isArray(data) || data.length !== zones.length) {
+    throw new Error("Expected one shared vote counter for each zone.");
+  }
+
+  const latestVotes = Array(zones.length).fill(null);
+  data.forEach(row => {
+    const zoneIndex = Number(row.zone_id) - 1;
+    const count = Number(row.vote_count);
+    if (
+      !Number.isInteger(zoneIndex) || zoneIndex < 0 || zoneIndex >= zones.length ||
+      !Number.isSafeInteger(count) || count < 0 ||
+      latestVotes[zoneIndex] !== null
+    ) {
+      throw new Error("Shared vote data is invalid.");
+    }
+    latestVotes[zoneIndex] = count;
+  });
+
+  if (latestVotes.some(count => count === null)) {
+    throw new Error("One or more shared vote counters are missing.");
+  }
+
+  votes = latestVotes;
+  setVotesReady(true);
+  setConnectionStatus("online", "Live · shared results");
+  if (document.getElementById("results").classList.contains("active")) {
+    renderResults();
+  }
+}
+
+function reportConnectionError(context, error) {
+  console.error(context, error);
+  setVotesReady(false);
+  setConnectionStatus(
+    "error",
+    error && error.code === "PGRST205"
+      ? "Setup needed · run Supabase SQL"
+      : "Shared votes unavailable"
+  );
 }
 
 // Screen switching
@@ -641,6 +824,7 @@ function showScreen(screen) {
 document.querySelectorAll(".zone").forEach(button => {
 
   button.addEventListener("click", () => {
+    if (!votesReady) return;
 
     selectedZone = Number(button.dataset.zone);
 
@@ -661,23 +845,29 @@ document.querySelectorAll(".zone").forEach(button => {
 });
 
 // Submit vote
-document.getElementById("voteBtn").addEventListener("click", () => {
+document.getElementById("voteBtn").addEventListener("click", async () => {
 
-  if (selectedZone === null) return;
+  if (selectedZone === null || !votesReady || !supabaseClient) return;
 
-  votes[selectedZone]++;
+  const zoneIndex = selectedZone;
+  const voteBtn = document.getElementById("voteBtn");
+  voteBtn.disabled = true;
 
-  if (!saveVotes()) {
-    votes[selectedZone]--;
-    return;
+  try {
+    const { error } = await supabaseClient.rpc("increment_imaginova_vote", {
+      zone_number: zoneIndex + 1
+    });
+    if (error) throw error;
+
+    document.getElementById("votedZone").textContent = zones[zoneIndex];
+    selectedZone = null;
+    showScreen("success");
+  } catch (error) {
+    console.error("Could not submit shared vote:", error);
+    setConnectionStatus("error", "Vote not submitted · try again");
+    alert("Your vote could not be submitted. Check the connection and try again.");
+    voteBtn.disabled = !votesReady || selectedZone === null;
   }
-
-  document.getElementById("votedZone").textContent =
-    zones[selectedZone];
-
-  selectedZone = null;
-
-  showScreen("success");
 
 });
 
@@ -698,11 +888,8 @@ document.getElementById("nextBtn").addEventListener("click", () => {
 
 });
 
-// Render results
+// Render the latest shared results
 function renderResults() {
-
-  votes = loadVotes();
-
   const total = votes.reduce((sum, value) => sum + value, 0);
 
   document.getElementById("totalVotes").textContent = total;
@@ -777,15 +964,20 @@ document.addEventListener("keydown", event => {
   ) {
     event.preventDefault();
 
-    renderResults();
     showScreen("results");
+    refreshVotes().catch(error => {
+      reportConnectionError("Could not load shared results:", error);
+    });
   }
 
 });
 
 // Refresh results
 document.getElementById("refreshBtn").addEventListener("click", () => {
-  renderResults();
+  refreshVotes().catch(error => {
+    reportConnectionError("Could not refresh shared results:", error);
+    alert("Could not refresh shared results. Check the connection and try again.");
+  });
 });
 
 // Back to voting
@@ -793,27 +985,46 @@ document.getElementById("backBtn").addEventListener("click", () => {
   showScreen("voting");
 });
 
-// Reset votes
+// Keep reset access in the Supabase dashboard, not in the public kiosk.
 document.getElementById("resetBtn").addEventListener("click", () => {
+  alert("For safety, reset shared votes in the Supabase SQL Editor using:\n\nUPDATE public.imaginova_votes SET vote_count = 0;");
+});
 
-  const confirmed = confirm(
-    "Are you sure you want to delete ALL voting results? This cannot be undone."
+// Subscribe before loading the initial snapshot so changes are not missed.
+if (supabaseClient) {
+  supabaseClient
+    .channel("imaginova-votes-live")
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "imaginova_votes"
+    }, () => {
+      refreshVotes().catch(error => {
+        reportConnectionError("Could not sync shared votes:", error);
+      });
+    })
+    .subscribe((status, error) => {
+      if (status === "SUBSCRIBED") {
+        refreshVotes().catch(problem => {
+          reportConnectionError("Could not load shared votes:", problem);
+        });
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        reportConnectionError("Realtime connection failed:", error || status);
+      }
+    });
+} else {
+  reportConnectionError(
+    "Supabase client library is unavailable:",
+    new Error("The Supabase script did not load.")
   );
+}
 
-  if (!confirmed) return;
-
-  const previousVotes = [...votes];
-  votes = [0,0,0,0,0];
-
-  if (!saveVotes()) {
-    votes = previousVotes;
-    return;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && supabaseClient) {
+    refreshVotes().catch(error => {
+      reportConnectionError("Could not sync shared votes:", error);
+    });
   }
-
-  renderResults();
-
-  alert("All votes have been reset.");
-
 });
 
 </script>
