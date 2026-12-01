@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>IMAGINOVA | Annual Day</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080a13;
+  --panel: rgba(255,255,255,.055);
+  --border: rgba(255,255,255,.11);
+  --text: #f7f7ff;
+  --muted: #9297ae;
+  --purple: #a98bff;
+  --cyan: #71dff5;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -40%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 20% 20%, #4930a04d, transparent 40%),
+    radial-gradient(ellipse at 80% 30%, #087d9a35, transparent 40%),
+    radial-gradient(ellipse at 50% 90%, #8b3f7930, transparent 40%);
+  filter: blur(50px);
+  animation: aurora 14s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  0% { transform: translate(-3%,-2%) rotate(0deg) scale(1); }
+  50% { transform: translate(3%,2%) rotate(8deg) scale(1.1); }
+  100% { transform: translate(-2%,4%) rotate(-7deg) scale(1.05); }
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+header {
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.logo span {
+  color: var(--purple);
+}
+
+.event-tag {
+  font-size: 10px;
+  color: #c2b4ff;
+  border: 1px solid #a98bff55;
+  background: #a98bff13;
+  padding: 9px 14px;
+  border-radius: 30px;
+  letter-spacing: 2px;
+}
+
+main {
+  width: min(1050px, 92%);
+  margin: 48px auto 80px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 45px;
+  animation: enter .8s ease both;
+}
+
+.eyebrow {
+  color: #ad96ff;
+  letter-spacing: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(43px, 8vw, 82px);
+  line-height: 1;
+  letter-spacing: -3px;
+  font-weight: 800;
+  background: linear-gradient(110deg,#fff 20%,#c7b5ff 55%,#78dff4);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.instruction {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  color: #c9c2e8;
+  font-size: 12px;
+  margin-top: 25px;
+  padding: 11px 17px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: #ffffff08;
+}
+
+.pulse {
+  width: 7px;
+  height: 7px;
+  background: #79e7c1;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #79e7c1;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 16px;
+}
+
+.zone {
+  grid-column: span 2;
+  min-height: 205px;
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  background: linear-gradient(145deg,#ffffff0c,#ffffff03);
+  color: white;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  transition: transform .35s, border-color .35s,
+              background .35s, box-shadow .35s;
+  animation: enter .65s ease both;
+}
+
+.zone:nth-child(4) { grid-column: 2 / span 2; }
+.zone:nth-child(5) { grid-column: 4 / span 2; }
+
+.zone:nth-child(1) { --glow:#9774ff; }
+.zone:nth-child(2) { --glow:#4bb9ed; }
+.zone:nth-child(3) { --glow:#52dbb1; }
+.zone:nth-child(4) { --glow:#ffae70; }
+.zone:nth-child(5) { --glow:#ed82c7; }
+
+.zone::before {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  right: -70px;
+  bottom: -90px;
+  background: var(--glow);
+  filter: blur(55px);
+  opacity: .55;
+  transition: .4s;
+}
+
+.zone:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: var(--glow);
+  background: #ffffff0e;
+  box-shadow: 0 15px 50px #0005;
+}
+
+.zone:active {
+  transform: scale(.97);
+}
+
+.zone.selected {
+  border: 1px solid var(--glow);
+  background: #ffffff12;
+  box-shadow: 0 0 30px #a98bff22;
+}
+
+.zone-number {
+  font-family: 'Outfit',sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  color: #ffffff23;
+  line-height: 1;
+  position: relative;
+}
+
+.zone-name {
+  font-family: 'Outfit',sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  margin-top: 25px;
+  position: relative;
+}
+
+.zone-description {
+  font-size: 12px;
+  color: #9c9fb5;
+  margin-top: 7px;
+  position: relative;
+}
+
+.zone-arrow {
+  position: absolute;
+  right: 23px;
+  top: 23px;
+  font-size: 22px;
+  color: #ffffff77;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.primary-btn {
+  padding: 15px 35px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(110deg,#9672ff,#6d91f9);
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 8px 30px #8669ed35;
+  transition: .3s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px #8669ed66;
+}
+
+.secondary-btn {
+  padding: 14px 24px;
+  border: 1px solid var(--border);
+  background: #ffffff08;
+  color: white;
+  border-radius: 13px;
+  transition: .3s;
+}
+
+.secondary-btn:hover {
+  background: #ffffff15;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #686d83;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.screen {
+  display: none;
+  animation: enter .5s ease both;
+}
+
+.screen.active {
+  display: block;
+}
+
+.success {
+  text-align: center;
+  padding: 70px 20px;
+}
+
+.success-icon {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 30px;
+  font-size: 40px;
+  color: #79e7c1;
+  border: 1px solid #79e7c155;
+  background: #79e7c116;
+  box-shadow: 0 0 50px #79e7c122;
+  animation: pop .5s ease;
+}
+
+.success h2 {
+  font-family: 'Outfit',sans-serif;
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.success p {
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 25px;
+  margin-top: 25px;
+}
+
+.panel h2 {
+  font-family: 'Outfit',sans-serif;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.panel-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat {
+  background: #ffffff08;
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 16px;
+}
+
+.stat strong {
+  display: block;
+  font-family: 'Outfit',sans-serif;
+  font-size: 34px;
+}
+
+.stat span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.result-row {
+  margin-top: 24px;
+}
+
+.result-heading {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.bar {
+  height: 11px;
+  background: #ffffff12;
+  border-radius: 30px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 30px;
+  background: linear-gradient(90deg,#9672ff,#71dff5);
+  transition: width 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.admin-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop {
+  from { transform: scale(.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media(max-width:650px) {
+  header { padding: 20px; }
+  main { margin-top: 35px; }
+  .zones { grid-template-columns: repeat(2,1fr); }
+  .zone { grid-column: span 1 !important; min-height: 175px; padding: 20px; }
+  .zone:nth-child(5) { grid-column: 1 / span 2 !important; }
+  .zone-number { font-size: 38px; }
+  .zone-name { font-size: 20px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">IMAGI<span>NOVA</span></div>
+  <div class="event-tag">ANNUAL DAY 2026</div>
+</header>
+
+<main>
+
+<!-- VOTING SCREEN -->
+<section id="voting" class="screen active">
+
+  <div class="hero">
+    <h1>IMAGINOVA</h1>
+    <p class="subtitle">
+      Five zones. Five incredible experiences.<br>
+      It's time to make your choice.
+    </p>
+    <div class="instruction">
+      <span class="pulse"></span>
+      Select your favourite zone below
+    </div>
+  </div>
+
+  <div class="zones" id="zones">
+
+    <button class="zone" data-zone="0">
+      <div class="zone-number">01</div>
+      <div class="zone-arrow">↗</div>
+      <div class="zone-name">Zone 1</div>
+      <div class="zone-description">Cast your vote</div>
+    </button>
+
+    <button class="zone" data-zone="1">
+      <div class="zone-number">02</div>
+      <div class="zone-arrow">↗</div>
+      <div class="zone-name">Zone 2</div>
+      <div class="zone-description">Cast your vote</div>
+    </button>
+
+    <button class="zone" data-zone="2">
+      <div class="zone-number">03</div>
+      <div class="zone-arrow">↗</div>
+      <div class="zone-name">Zone 3</div>
+      <div class="zone-description">Cast your vote</div>
+    </button>
+
+    <button class="zone" data-zone="3">
+      <div class="zone-number">04</div>
+      <div class="zone-arrow">↗</div>
+      <div class="zone-name">Zone 4</div>
+      <div class="zone-description">Cast your vote</div>
+    </button>
+
+    <button class="zone" data-zone="4">
+      <div class="zone-number">05</div>
+      <div class="zone-arrow">↗</div>
+      <div class="zone-name">Zone 5</div>
+      <div class="zone-description">Cast your vote</div>
+    </button>
+
+  </div>
+
+  <div class="actions">
+    <button class="primary-btn" id="voteBtn" disabled
+      style="opacity:.45;cursor:not-allowed">
+      Submit Vote →
+    </button>
+  </div>
+
+</section>
+
+<!-- SUCCESS SCREEN -->
+<section id="success" class="screen">
+
+  <div class="success">
+    <div class="success-icon">✓</div>
+    <h2>Vote Submitted!</h2>
+    <p>Your vote for <strong id="votedZone"></strong> has been recorded.</p>
+
+    <button class="primary-btn" id="nextBtn">
+      Next Voter →
+    </button>
+
+    <p style="margin-top:25px;font-size:11px">
+      Thank you for being part of IMAGINOVA.
+    </p>
+  </div>
+
+</section>
+
+<!-- RESULTS SCREEN -->
+<section id="results" class="screen">
+
+  <div class="hero">
+    <div class="eyebrow">LIVE EVENT STATISTICS</div>
+    <h1 style="font-size:clamp(38px,6vw,65px)">THE RESULTS</h1>
+  </div>
+
+  <div class="panel">
+    <h2>Voting Overview</h2>
+    <p class="panel-sub">Current voting statistics on this kiosk</p>
+
+    <div class="stats">
+      <div class="stats"> 
+        <strong id="totalVotes">0</strong>
+        <span>Total votes</span>
+      </div>
+
+      <div class="stat">
+        <strong id="leadingZone">—</strong>
+        <span>Currently leading</span>
+      </div>
+    </div>
+
+    <div id="resultBars"></div>
+
+    <div class="admin-actions">
+      <button class="secondary-btn" id="refreshBtn">
+        ↻ Refresh Results
+      </button>
+
+      <button class="secondary-btn" id="backBtn">
+        ← Back to Voting
+      </button>
+
+      <button class="secondary-btn" id="resetBtn">
+        Reset Votes
+      </button>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  IMAGINOVA © 2026 · ANNUAL DAY VOTING EXPERIENCE
+</footer>
+
+<script>
+const zones = [
+  "Zone 1",
+  "Zone 2",
+  "Zone 3",
+  "Zone 4",
+  "Zone 5"
+];
+
+const STORAGE_KEY = "imaginova_votes_v1";
+
+let selectedZone = null;
+
+// Load saved votes
+function loadVotes() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+    if (
+      Array.isArray(data) &&
+      data.length === 5 &&
+      data.every(n => Number.isSafeInteger(n) && n >= 0)
+    ) {
+      return data;
+    }
+  } catch (error) {
+    console.error("Could not load votes:", error);
+  }
+
+  return [0,0,0,0,0];
+}
+
+let votes = loadVotes();
+
+function saveVotes() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+    return true;
+  } catch (error) {
+    alert("Could not save votes. Check browser storage.");
+    return false;
+  }
+}
+
+// Screen switching
+function showScreen(screen) {
+  document.querySelectorAll(".screen").forEach(el => {
+    el.classList.remove("active");
+  });
+
+  document.getElementById(screen).classList.add("active");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+// Select a zone
+document.querySelectorAll(".zone").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    selectedZone = Number(button.dataset.zone);
+
+    document.querySelectorAll(".zone").forEach(card => {
+      card.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    const voteBtn = document.getElementById("voteBtn");
+
+    voteBtn.disabled = false;
+    voteBtn.style.opacity = "1";
+    voteBtn.style.cursor = "pointer";
+
+  });
+
+});
+
+// Submit vote
+document.getElementById("voteBtn").addEventListener("click", () => {
+
+  if (selectedZone === null) return;
+
+  votes[selectedZone]++;
+
+  if (!saveVotes()) {
+    votes[selectedZone]--;
+    return;
+  }
+
+  document.getElementById("votedZone").textContent =
+    zones[selectedZone];
+
+  selectedZone = null;
+
+  showScreen("success");
+
+});
+
+// Next voter
+document.getElementById("nextBtn").addEventListener("click", () => {
+
+  document.querySelectorAll(".zone").forEach(card => {
+    card.classList.remove("selected");
+  });
+
+  const voteBtn = document.getElementById("voteBtn");
+
+  voteBtn.disabled = true;
+  voteBtn.style.opacity = ".45";
+  voteBtn.style.cursor = "not-allowed";
+
+  showScreen("voting");
+
+});
+
+// Render results
+function renderResults() {
+
+  votes = loadVotes();
+
+  const total = votes.reduce((sum, value) => sum + value, 0);
+
+  document.getElementById("totalVotes").textContent = total;
+
+  const highest = Math.max(...votes);
+
+  let leader = "—";
+
+  if (total > 0) {
+    const leaders = votes
+      .map((value, index) => value === highest ? index : -1)
+      .filter(index => index !== -1);
+
+    leader = leaders.length === 1
+      ? zones[leaders[0]]
+      : "Tie";
+  }
+
+  document.getElementById("leadingZone").textContent = leader;
+
+  const container = document.getElementById("resultBars");
+
+  container.innerHTML = "";
+
+  zones.forEach((zone, index) => {
+
+    const percentage = total === 0
+      ? 0
+      : (votes[index] / total) * 100;
+
+    const row = document.createElement("div");
+    row.className = "result-row";
+
+    const heading = document.createElement("div");
+    heading.className = "result-heading";
+
+    const name = document.createElement("span");
+    name.textContent = zone;
+
+    const count = document.createElement("span");
+    count.textContent =
+      votes[index] + " votes · " +
+      percentage.toFixed(1) + "%";
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+
+    const fill = document.createElement("div");
+    fill.className = "bar-fill";
+
+    bar.appendChild(fill);
+    heading.append(name, count);
+    row.append(heading, bar);
+    container.appendChild(row);
+
+    requestAnimationFrame(() => {
+      fill.style.width = percentage + "%";
+    });
+
+  });
+
+}
+
+// Admin dashboard shortcut
+// Press Ctrl + Shift + R to open results
+document.addEventListener("keydown", event => {
+
+  if (
+    event.ctrlKey &&
+    event.shiftKey &&
+    event.key.toLowerCase() === "r"
+  ) {
+    event.preventDefault();
+
+    renderResults();
+    showScreen("results");
+  }
+
+});
+
+// Refresh results
+document.getElementById("refreshBtn").addEventListener("click", () => {
+  renderResults();
+});
+
+// Back to voting
+document.getElementById("backBtn").addEventListener("click", () => {
+  showScreen("voting");
+});
+
+// Reset votes
+document.getElementById("resetBtn").addEventListener("click", () => {
+
+  const confirmed = confirm(
+    "Are you sure you want to delete ALL voting results? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  const previousVotes = [...votes];
+  votes = [0,0,0,0,0];
+
+  if (!saveVotes()) {
+    votes = previousVotes;
+    return;
+  }
+
+  renderResults();
+
+  alert("All votes have been reset.");
+
+});
+
+</script>
+
+</body>
+</html>
