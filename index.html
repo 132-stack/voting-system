@@ -434,6 +434,101 @@ footer {
   margin-bottom: 30px;
 }
 
+.feedback-panel {
+  width: min(520px, 100%);
+  margin: 0 auto 26px;
+  padding: 22px;
+  text-align: left;
+  border: 1px solid rgba(182,156,255,.20);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(182,156,255,.10), rgba(100,228,255,.045));
+}
+
+.feedback-panel h3 {
+  font-family: 'Outfit',sans-serif;
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.feedback-panel > p {
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+.rating-options {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rating-btn {
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255,255,255,.055);
+  color: white;
+  font-size: 20px;
+  transition: .2s;
+}
+
+.rating-btn:hover,
+.rating-btn.selected {
+  border-color: rgba(182,156,255,.75);
+  background: rgba(182,156,255,.18);
+  box-shadow: 0 0 20px rgba(182,156,255,.16);
+  transform: translateY(-2px);
+}
+
+.feedback-panel textarea {
+  width: 100%;
+  min-height: 92px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(8,8,24,.55);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 12px 13px;
+}
+
+.feedback-panel textarea:focus {
+  border-color: rgba(100,228,255,.55);
+  box-shadow: 0 0 0 3px rgba(100,228,255,.08);
+}
+
+.feedback-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.feedback-actions .primary-btn,
+.feedback-actions .secondary-btn {
+  padding: 12px 18px;
+  font-size: 13px;
+}
+
+.feedback-status {
+  min-height: 18px;
+  margin-top: 10px !important;
+  margin-bottom: 0 !important;
+  text-align: center;
+  font-size: 12px;
+}
+
 .panel {
   background:
     linear-gradient(145deg, rgba(182,156,255,.08), rgba(100,228,255,.035)),
@@ -658,9 +753,35 @@ footer {
     <h2>Vote Submitted!</h2>
     <p>Your vote for <strong id="votedZone"></strong> has been recorded.</p>
 
-    <button class="primary-btn" id="nextBtn">
-      Next Voter →
-    </button>
+    <form class="feedback-panel" id="feedbackForm">
+      <h3>How was the experience?</h3>
+      <p>Optional feedback about your visit</p>
+
+      <div class="rating-options" aria-label="Rating">
+        <button type="button" class="rating-btn" data-rating="1" aria-label="1 out of 5">1</button>
+        <button type="button" class="rating-btn" data-rating="2" aria-label="2 out of 5">2</button>
+        <button type="button" class="rating-btn" data-rating="3" aria-label="3 out of 5">3</button>
+        <button type="button" class="rating-btn" data-rating="4" aria-label="4 out of 5">4</button>
+        <button type="button" class="rating-btn" data-rating="5" aria-label="5 out of 5">5</button>
+      </div>
+
+      <label for="feedbackComment" class="hidden">Feedback comment</label>
+      <textarea id="feedbackComment" maxlength="500"
+        placeholder="Share a thought, suggestion, or favourite moment..."></textarea>
+      <div class="feedback-meta">
+        <span>Choose a rating and/or leave a comment</span>
+        <span id="feedbackCount">0 / 500</span>
+      </div>
+
+      <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+
+      <div class="feedback-actions">
+        <button type="submit" class="primary-btn" id="feedbackSubmitBtn">Submit Feedback</button>
+        <button type="button" class="secondary-btn" id="skipFeedbackBtn">Skip</button>
+      </div>
+    </form>
+
+    <button class="primary-btn" id="nextBtn">Next Voter →</button>
 
     <p style="margin-top:25px;font-size:11px">
       Thank you for being part of IMAGINOVA.
@@ -736,6 +857,8 @@ const supabaseClient = window.supabase
 let selectedZone = null;
 let votes = [0, 0, 0, 0, 0];
 let votesReady = false;
+let feedbackZone = null;
+let selectedRating = null;
 
 function setConnectionStatus(state, message) {
   const status = document.getElementById("connectionStatus");
@@ -860,6 +983,8 @@ document.getElementById("voteBtn").addEventListener("click", async () => {
     if (error) throw error;
 
     document.getElementById("votedZone").textContent = zones[zoneIndex];
+    feedbackZone = zoneIndex + 1;
+    resetFeedbackForm();
     selectedZone = null;
     showScreen("success");
   } catch (error) {
@@ -871,12 +996,99 @@ document.getElementById("voteBtn").addEventListener("click", async () => {
 
 });
 
+function resetFeedbackForm() {
+  selectedRating = null;
+  document.querySelectorAll(".rating-btn").forEach(button => {
+    button.classList.remove("selected");
+    button.setAttribute("aria-pressed", "false");
+  });
+  document.getElementById("feedbackComment").value = "";
+  document.getElementById("feedbackCount").textContent = "0 / 500";
+  document.getElementById("feedbackStatus").textContent = "";
+  document.getElementById("feedbackSubmitBtn").disabled = false;
+  document.getElementById("feedbackSubmitBtn").textContent = "Submit Feedback";
+}
+
+document.querySelectorAll(".rating-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedRating = Number(button.dataset.rating);
+    document.querySelectorAll(".rating-btn").forEach(option => {
+      const selected = option === button;
+      option.classList.toggle("selected", selected);
+      option.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+  });
+});
+
+document.getElementById("feedbackComment").addEventListener("input", event => {
+  document.getElementById("feedbackCount").textContent =
+    event.target.value.length + " / 500";
+});
+
+document.getElementById("feedbackForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const feedbackStatus = document.getElementById("feedbackStatus");
+  if (!feedbackZone) {
+    feedbackStatus.textContent = "Vote first before submitting feedback.";
+    return;
+  }
+  if (!supabaseClient) {
+    feedbackStatus.textContent =
+      "Feedback service is unavailable. Check your connection and reload.";
+    return;
+  }
+
+  const comment = document.getElementById("feedbackComment").value.trim();
+  if (selectedRating === null && comment === "") {
+    feedbackStatus.textContent = "Choose a rating or write a short comment.";
+    return;
+  }
+
+  const submitBtn = document.getElementById("feedbackSubmitBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("imaginova_feedback")
+      .insert({
+        zone_id: feedbackZone,
+        rating: selectedRating,
+        comment: comment || null
+      });
+
+    if (error) throw error;
+
+    feedbackStatus.textContent = "Thank you — your feedback was recorded.";
+    submitBtn.textContent = "Feedback Sent";
+  } catch (error) {
+    console.error("Could not submit feedback:", error);
+    feedbackStatus.textContent =
+      error && ["42P01", "PGRST205"].includes(error.code)
+        ? "Feedback table not found. Run supabase-setup.sql, then try again."
+        : error && error.code === "42501"
+          ? "Feedback permission denied. Check the Supabase insert policy and grants."
+          : "Feedback could not be sent. Check your connection and try again.";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Try Again";
+  }
+});
+
+document.getElementById("skipFeedbackBtn").addEventListener("click", () => {
+  resetFeedbackForm();
+  document.getElementById("nextBtn").click();
+});
+
 // Next voter
 document.getElementById("nextBtn").addEventListener("click", () => {
 
   document.querySelectorAll(".zone").forEach(card => {
     card.classList.remove("selected");
   });
+
+  feedbackZone = null;
+  resetFeedbackForm();
 
   const voteBtn = document.getElementById("voteBtn");
 
