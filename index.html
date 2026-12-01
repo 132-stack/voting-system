@@ -624,6 +624,36 @@ footer {
 .result-row:nth-child(4) .result-heading span:first-child { color: #ffd092; }
 .result-row:nth-child(5) .result-heading span:first-child { color: #ffaddd; }
 
+.feedback-entry {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(182,156,255,.16);
+  border-radius: 14px;
+  background: rgba(255,255,255,.04);
+}
+
+.feedback-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.feedback-entry time,
+.feedback-entry-rating {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.feedback-entry-comment {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .admin-actions {
   display: flex;
   gap: 10px;
@@ -741,6 +771,9 @@ footer {
       style="opacity:.45;cursor:not-allowed">
       Submit Vote →
     </button>
+    <button class="secondary-btn" id="viewFeedbackBtn" type="button">
+      View Feedback
+    </button>
   </div>
 
 </section>
@@ -788,6 +821,32 @@ footer {
     </p>
   </div>
 
+</section>
+
+<!-- PUBLIC FEEDBACK -->
+<section id="feedbackResults" class="screen">
+  <div class="hero">
+    <div class="eyebrow">COMMUNITY FEEDBACK</div>
+    <h1 style="font-size:clamp(38px,6vw,65px)">VISITOR FEEDBACK</h1>
+    <p class="subtitle">Recent ratings and comments from visitors</p>
+  </div>
+
+  <div class="panel">
+    <h2>Recent Feedback</h2>
+    <p class="panel-sub">Showing up to the latest 100 submissions</p>
+    <p id="feedbackListStatus" class="feedback-status" role="status" aria-live="polite">
+      Load feedback to see recent submissions.
+    </p>
+    <div id="feedbackList"></div>
+    <div class="admin-actions">
+      <button class="secondary-btn" id="refreshFeedbackBtn" type="button">
+        ↻ Refresh Feedback
+      </button>
+      <button class="secondary-btn" id="backFromFeedbackBtn" type="button">
+        ← Back to Voting
+      </button>
+    </div>
+  </div>
 </section>
 
 <!-- RESULTS SCREEN -->
@@ -1009,6 +1068,77 @@ function resetFeedbackForm() {
   document.getElementById("feedbackSubmitBtn").textContent = "Submit Feedback";
 }
 
+async function loadFeedback() {
+  const status = document.getElementById("feedbackListStatus");
+  const list = document.getElementById("feedbackList");
+  list.replaceChildren();
+
+  if (!supabaseClient) {
+    status.textContent = "Feedback service is unavailable. Check your connection and reload.";
+    return;
+  }
+
+  status.textContent = "Loading feedback…";
+  try {
+    const { data, error } = await supabaseClient
+      .from("imaginova_feedback")
+      .select("zone_id, rating, comment, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      status.textContent = "No feedback has been submitted yet.";
+      return;
+    }
+
+    data.forEach(entry => {
+      const card = document.createElement("article");
+      card.className = "feedback-entry";
+
+      const heading = document.createElement("div");
+      heading.className = "feedback-entry-heading";
+
+      const zone = document.createElement("strong");
+      zone.textContent = zones[Number(entry.zone_id) - 1] || "Unknown zone";
+
+      const rating = document.createElement("span");
+      rating.className = "feedback-entry-rating";
+      rating.textContent = entry.rating === null ? "No rating" : `${entry.rating} / 5`;
+
+      const date = document.createElement("time");
+      const timestamp = new Date(entry.created_at);
+      date.dateTime = entry.created_at;
+      date.textContent = Number.isNaN(timestamp.getTime())
+        ? ""
+        : timestamp.toLocaleString();
+
+      heading.append(zone, rating, date);
+      card.appendChild(heading);
+
+      if (entry.comment) {
+        const comment = document.createElement("p");
+        comment.className = "feedback-entry-comment";
+        comment.textContent = entry.comment;
+        card.appendChild(comment);
+      }
+
+      list.appendChild(card);
+    });
+
+    status.textContent = `Showing ${data.length} recent submission${data.length === 1 ? "" : "s"}.`;
+  } catch (error) {
+    console.error("Could not load feedback:", error);
+    status.textContent =
+      error && ["42P01", "PGRST205"].includes(error.code)
+        ? "Feedback table not found. Run supabase-setup.sql, then try again."
+        : error && error.code === "42501"
+          ? "Feedback is not publicly readable. Run the updated supabase-setup.sql."
+          : "Could not load feedback. Check your connection and try again.";
+  }
+}
+
 document.querySelectorAll(".rating-btn").forEach(button => {
   button.addEventListener("click", () => {
     selectedRating = Number(button.dataset.rating);
@@ -1078,6 +1208,17 @@ document.getElementById("feedbackForm").addEventListener("submit", async event =
 document.getElementById("skipFeedbackBtn").addEventListener("click", () => {
   resetFeedbackForm();
   document.getElementById("nextBtn").click();
+});
+
+document.getElementById("viewFeedbackBtn").addEventListener("click", () => {
+  showScreen("feedbackResults");
+  loadFeedback();
+});
+
+document.getElementById("refreshFeedbackBtn").addEventListener("click", loadFeedback);
+
+document.getElementById("backFromFeedbackBtn").addEventListener("click", () => {
+  showScreen("voting");
 });
 
 // Next voter
