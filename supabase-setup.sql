@@ -38,8 +38,18 @@ CREATE POLICY "Public can submit feedback"
   TO anon
   WITH CHECK (zone_id BETWEEN 1 AND 5);
 
+DROP POLICY IF EXISTS "Public can read feedback"
+  ON public.imaginova_feedback;
+
+CREATE POLICY "Public can read feedback"
+  ON public.imaginova_feedback
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
 REVOKE ALL ON TABLE public.imaginova_feedback FROM PUBLIC, anon, authenticated;
-GRANT INSERT ON TABLE public.imaginova_feedback TO anon;
+GRANT INSERT, SELECT ON TABLE public.imaginova_feedback TO anon;
+GRANT SELECT ON TABLE public.imaginova_feedback TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.imaginova_feedback_id_seq TO anon;
 
 REVOKE ALL ON TABLE public.imaginova_votes FROM PUBLIC, anon, authenticated;
